@@ -1,0 +1,318 @@
+m255
+K4
+z2
+!s11e MIXED_VERSIONS
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+dC:/intelFPGA/20.1
+Easansor_kontrol
+Z0 w1764069617
+Z1 DPx4 ieee 11 numeric_std 0 22 aU^R8eGcicLcUFIaBQSL>3
+Z2 DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
+Z3 DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
+!i122 26
+Z4 dC:/AsansorKontrol1
+Z5 8C:/AsansorKontrol1/asansor_kontrol.vhd
+Z6 FC:/AsansorKontrol1/asansor_kontrol.vhd
+l0
+L5 1
+VJI:6;zdkI=4g3ccDV?=id2
+!s100 :anhFUc91DM6XY7Cm_@1S0
+Z7 OV;C;2020.1;71
+32
+Z8 !s110 1764069930
+!i10b 1
+Z9 !s108 1764069929.000000
+Z10 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/asansor_kontrol.vhd|
+Z11 !s107 C:/AsansorKontrol1/asansor_kontrol.vhd|
+!i113 1
+Z12 o-work work -2002 -explicit
+Z13 tExplicit 1 CvgOpt 0
+Abehavioral
+R1
+R2
+R3
+Z14 DEx4 work 15 asansor_kontrol 0 22 JI:6;zdkI=4g3ccDV?=id2
+!i122 26
+l59
+L28 227
+VoVUk>R<PgdHhVNmZfZJ?g3
+!s100 UTnIS1?abgnFfSRl]=]6A2
+R7
+32
+R8
+!i10b 1
+R9
+R10
+R11
+!i113 1
+R12
+R13
+Easansor_kontrol_tb
+Z15 w1764069360
+R1
+R2
+R3
+!i122 25
+R4
+Z16 8C:/AsansorKontrol1/asansor_kontrol_tb.vhd
+Z17 FC:/AsansorKontrol1/asansor_kontrol_tb.vhd
+l0
+L108 1
+VH<Kk780_X7cAQf1`;hbIo3
+!s100 3P1bCPn1>OQOK<hNX[N^71
+R7
+32
+Z18 !s110 1764069620
+!i10b 1
+Z19 !s108 1764069620.000000
+Z20 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/asansor_kontrol_tb.vhd|
+Z21 !s107 C:/AsansorKontrol1/asansor_kontrol_tb.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 18 asansor_kontrol_tb 0 22 H<Kk780_X7cAQf1`;hbIo3
+!i122 25
+l126
+L111 75
+V??XHRHb36jKe`Eh40XVMm2
+!s100 ?j];7W:54H_=E2>>BU=f00
+R7
+32
+R18
+!i10b 1
+R19
+R20
+R21
+!i113 1
+R12
+R13
+Etb_acil_durdur
+Z22 w1764069927
+R1
+R2
+R3
+!i122 31
+R4
+Z23 8C:/AsansorKontrol1/tb_acil_durdur.vhd
+Z24 FC:/AsansorKontrol1/tb_acil_durdur.vhd
+l0
+L5 1
+V]fD[QGJIUXZi6@TnW]^Fi2
+!s100 WS4;bFV^DOU067WRQmo_=3
+R7
+32
+R8
+!i10b 1
+Z25 !s108 1764069930.000000
+Z26 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/tb_acil_durdur.vhd|
+!s107 C:/AsansorKontrol1/tb_acil_durdur.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 14 tb_acil_durdur 0 22 ]fD[QGJIUXZi6@TnW]^Fi2
+!i122 31
+l17
+Z27 L8 49
+V`V@mHAFh2gT?UL^[fB?S<0
+!s100 ZmobG5DFg9MUk[?RQ5NVD0
+R7
+32
+R8
+!i10b 1
+R25
+R26
+Z28 !s107 C:/AsansorKontrol1/tb_acil_durdur.vhd|
+!i113 1
+R12
+R13
+Etb_asiri_yuk
+Z29 w1764069905
+R1
+R2
+R3
+!i122 30
+R4
+Z30 8C:/AsansorKontrol1/tb_asiri_yuk.vhd
+Z31 FC:/AsansorKontrol1/tb_asiri_yuk.vhd
+l0
+L5 1
+V3n>5Rej]XQDXzQM_zGJ>a2
+!s100 m@LW1J5j^iEaPMCS<;A:80
+R7
+32
+R8
+!i10b 1
+R25
+Z32 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/tb_asiri_yuk.vhd|
+Z33 !s107 C:/AsansorKontrol1/tb_asiri_yuk.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 12 tb_asiri_yuk 0 22 3n>5Rej]XQDXzQM_zGJ>a2
+!i122 30
+l17
+R27
+V>^h=08DCZm_h@OmjaTJ?80
+!s100 llLnkO=4EFEJi^FedD<^41
+R7
+32
+R8
+!i10b 1
+R25
+R32
+R33
+!i113 1
+R12
+R13
+Etb_kapi_sensor
+Z34 w1764069873
+R1
+R2
+R3
+!i122 29
+R4
+Z35 8C:/AsansorKontrol1/tb_kapi_sensor.vhd
+Z36 FC:/AsansorKontrol1/tb_kapi_sensor.vhd
+l0
+L5 1
+VDN?;e_nAOOj;1S09Y;]Cj2
+!s100 nKAii>L:UOAn^CYF`IMdU0
+R7
+32
+R8
+!i10b 1
+R25
+Z37 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/tb_kapi_sensor.vhd|
+Z38 !s107 C:/AsansorKontrol1/tb_kapi_sensor.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 14 tb_kapi_sensor 0 22 DN?;e_nAOOj;1S09Y;]Cj2
+!i122 29
+l17
+L8 50
+V@96`2YAzZH0>TVJeg_6X[3
+!s100 FfJcURW=MI165Nz1]Qb1L3
+R7
+32
+R8
+!i10b 1
+R25
+R37
+R38
+!i113 1
+R12
+R13
+Etb_kat_kabin_istek
+Z39 w1764069829
+R1
+R2
+R3
+!i122 27
+R4
+Z40 8C:/AsansorKontrol1/tb_kat_kabin_istek.vhd
+Z41 FC:/AsansorKontrol1/tb_kat_kabin_istek.vhd
+l0
+L5 1
+V<gIzPiOz;2kfPS^:]ob4G2
+!s100 ce28]JH?XRT<Ld6_WRg<L1
+R7
+32
+R8
+!i10b 1
+R25
+Z42 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/tb_kat_kabin_istek.vhd|
+Z43 !s107 C:/AsansorKontrol1/tb_kat_kabin_istek.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 18 tb_kat_kabin_istek 0 22 <gIzPiOz;2kfPS^:]ob4G2
+!i122 27
+l17
+L8 51
+VZYnWfQI=;WZIVKTAe_`Jh3
+!s100 Wfg6eE^_:I;BRadjJ:MDA2
+R7
+32
+R8
+!i10b 1
+R25
+R42
+R43
+!i113 1
+R12
+R13
+Etb_yukari_asagi
+Z44 w1764069853
+R1
+R2
+R3
+!i122 28
+R4
+Z45 8C:/AsansorKontrol1/tb_yukari_asagi.vhd
+Z46 FC:/AsansorKontrol1/tb_yukari_asagi.vhd
+l0
+L5 1
+VEVdd4^=3Vd@8VTEMGQ>]W3
+!s100 5=eVl:DCU;kz=<RAaIXYG3
+R7
+32
+R8
+!i10b 1
+R25
+Z47 !s90 -reportprogress|300|-work|work|-2002|-explicit|-stats=none|C:/AsansorKontrol1/tb_yukari_asagi.vhd|
+Z48 !s107 C:/AsansorKontrol1/tb_yukari_asagi.vhd|
+!i113 1
+R12
+R13
+Atb
+R14
+R1
+R2
+R3
+DEx4 work 15 tb_yukari_asagi 0 22 EVdd4^=3Vd@8VTEMGQ>]W3
+!i122 28
+l17
+L8 52
+V<RHI50H254Z<?EC75_gTg1
+!s100 Mb;L42bTV6jX<ATccc0G91
+R7
+32
+R8
+!i10b 1
+R25
+R47
+R48
+!i113 1
+R12
+R13

@@ -1,0 +1,13 @@
+# ModelSim / QuestaSim
+work/
+*.wlf
+*.log
+*.vcd
+simv*
+*.jou
+# genel
+*.o
+*.exe
+*.pyc
+.idea/
+.vscode/

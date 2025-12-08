@@ -1,0 +1,60 @@
+C:/AsansorKontrol1/tb_kat_kabin_istek.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/tb_kat_kabin_istek.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity tb_kat_kabin_istek
+-- Compiling architecture tb of tb_kat_kabin_istek
+-- Loading entity asansor_kontrol
+
+} {} {}} C:/AsansorKontrol1/tb_asiri_yuk.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/tb_asiri_yuk.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity tb_asiri_yuk
+-- Compiling architecture tb of tb_asiri_yuk
+-- Loading entity asansor_kontrol
+
+} {} {}} C:/AsansorKontrol1/tb_yukari_asagi.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/tb_yukari_asagi.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity tb_yukari_asagi
+-- Compiling architecture tb of tb_yukari_asagi
+-- Loading entity asansor_kontrol
+
+} {} {}} C:/AsansorKontrol1/asansor_kontrol.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/asansor_kontrol.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity asansor_kontrol
+-- Compiling architecture Behavioral of asansor_kontrol
+
+} {} {}} C:/AsansorKontrol1/tb_kapi_sensor.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/tb_kapi_sensor.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity tb_kapi_sensor
+-- Compiling architecture tb of tb_kapi_sensor
+-- Loading entity asansor_kontrol
+
+} {} {}} C:/AsansorKontrol1/tb_acil_durdur.vhd {1 {vcom -work work -2002 -explicit -stats=none C:/AsansorKontrol1/tb_acil_durdur.vhd
+Model Technology ModelSim - Intel FPGA Edition vcom 2020.1 Compiler 2020.02 Feb 28 2020
+-- Loading package STANDARD
+-- Loading package TEXTIO
+-- Loading package std_logic_1164
+-- Loading package NUMERIC_STD
+-- Compiling entity tb_acil_durdur
+-- Compiling architecture tb of tb_acil_durdur
+-- Loading entity asansor_kontrol
+
+} {} {}}
