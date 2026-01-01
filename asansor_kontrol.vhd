@@ -2,254 +2,178 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity asansor_kontrol is
+entity elevator_fcfs is
     generic (
-        clk : integer := 50_000_000;
-        kapi_acma_kapama : integer := 1;
-        kat_gecisi : integer := 2;
-        kapi_beklme : integer := 3
+        FLOORS         : integer := 4;
+        MOVE_TIME      : integer := 20; 
+        DOOR_OPEN_TIME : integer := 30; 
+        DOOR_MOVE_TIME : integer := 10  
     );
     port (
-        clk_i : in std_logic;
-        reset_i : in std_logic;
-        kat_cagri_istek : in std_logic_vector(3 downto 0);
-        kabin_cagri_istek : in std_logic_vector(3 downto 0);
-        acil_durdur : in std_logic;
-        asiri_yuk : in std_logic;
-        kapi_kapali_sensor : in std_logic;
-        mevcut_kat : out std_logic_vector(1 downto 0);
-        motor_yukari : out std_logic;
-        motor_asagi : out std_logic;
-        kapi_acik : out std_logic;
-        kat_gostergesi : out std_logic_vector(3 downto 0)
+        clk        : in  std_logic;
+        rst        : in  std_logic;
+        floor_call : in  std_logic_vector(FLOORS-1 downto 0); 
+        cabin_call : in  std_logic_vector(FLOORS-1 downto 0);
+        overload   : in  std_logic;
+        emergency  : in  std_logic;
+
+        current_floor : out integer range 0 to FLOORS-1;
+        motor_up      : out std_logic;
+        motor_down    : out std_logic;
+        door_open     : out std_logic
     );
-end asansor_kontrol;
+end entity;
 
-architecture Behavioral of asansor_kontrol is
+architecture rtl of elevator_fcfs is
 
-    -- durum makinesi durumlari
-    type t_state is (
-        IDLE, HAREKETE_HAZIRLIK, YUKARI_HAREKET,
-        ASAGI_HAREKET, KATTA_DUR, KAPI_AC,
-        KATTA_BEKLE, KAPI_KAPAT, ACIL_DURUM
+    type state_t is (
+        IDLE,
+        MOVE_UP,
+        MOVE_DOWN,
+        DOOR_OPENING,
+        DOOR_OPENED,
+        DOOR_CLOSING,
+        EMERGENCY_STOP
     );
 
-    signal durum, sonraki_durum : t_state;
+    signal state : state_t := IDLE; -- baslangicta idle sinyali
 
-    -- sayac sinyalleri
-    constant CLOCK : integer := clk;
-    constant KAPI_AC_KAPA : integer := kapi_acma_kapama;
-    constant KAT_GECIS : integer := kat_gecisi;
-    constant KAPI_BEKLE : integer := kapi_beklme;
+    type queue_t is array (0 to 7) of integer range 0 to FLOORS-1; -- 4 kat oldugu icin istekler kuyruga alinacak
+    signal queue : queue_t := (others => 0);
+    signal q_head, q_tail : integer range 0 to 7 := 0;
 
-    signal sayac : integer range 0 to CLOCK * 5 := 0;
-    signal sayac_bitti : std_logic := '0';
+    signal cfloor : integer range 0 to FLOORS-1 := 0; -- anlik kat
+    signal target : integer range 0 to FLOORS-1 := 0; -- hedef kat
 
-    signal sayac_yukle : std_logic := '0';
-    signal sayac_yukle_deger : integer range 0 to CLOCK * 5 := 0;
-
-    -- Asansor durumlari
-    signal mevcut_kat_s : unsigned(1 downto 0) := "00";
-    signal hedef_kat  : unsigned(1 downto 0) := "00";
-    signal sonraki_hedef_kat : unsigned(1 downto 0) := (others => '0');
-
-    signal bekleyen_istekler : std_logic_vector(3 downto 0) := "0000";
-    signal istek_var : std_logic;
+    signal timer : integer := 0;
 
 begin
-    -- zamanlayici
-    process (clk_i, reset_i)
+
+    current_floor <= cfloor;
+
+    process(clk, rst)
     begin
-        if reset_i = '1' then
-            sayac <= 0;
-            sayac_bitti <= '0';
+        if rst = '1' then -- tum durumlar baslangic degerine alinir
+            state <= IDLE;
+            cfloor <= 0;
+            motor_up <= '0';
+            motor_down <= '0';
+            door_open <= '0';
+            q_head <= 0;
+            q_tail <= 0;
+            timer <= 0;
 
-        elsif rising_edge(clk_i) then
+        elsif rising_edge(clk) then -- saat darbesinin her yukselen kenarina gore 
 
-            if sayac_yukle = '1' then
-                sayac <= sayac_yukle_deger;
-                sayac_bitti <= '0';
-
-            elsif sayac > 0 then
-                sayac <= sayac - 1;
-                sayac_bitti <= '0';
-
-            else
-                sayac_bitti <= '1';
+            if emergency = '1' then -- acil durum kontrolü (overload durumu var mi)
+                state <= EMERGENCY_STOP;
             end if;
-        end if;
-    end process;
-
-
-    -- senkron kisim
-    process (clk_i, reset_i)
-        variable istekler : std_logic_vector(3 downto 0);
-    begin
-        if reset_i = '1' then
-            durum <= IDLE;
-            mevcut_kat_s <= "00";         -- düzeltme: iç sinyal s?f?rlanmal?
-            hedef_kat <= "00";
-            bekleyen_istekler <= "0000";
-
-        elsif rising_edge(clk_i) then
-
-            durum <= sonraki_durum;
-            hedef_kat <= sonraki_hedef_kat;
-
-            -- kat hareketine gore durum guncelleme
-            if durum = YUKARI_HAREKET and sayac_bitti = '1' then
-                mevcut_kat_s <= mevcut_kat_s + 1;  -- düzeltme: iç sinyal güncelleniyor
-
-            elsif durum = ASAGI_HAREKET and sayac_bitti = '1' then
-                mevcut_kat_s <= mevcut_kat_s - 1;  -- düzeltme: iç sinyal güncelleniyor
-            end if;
-
-            --istekleri toplama
-            istekler := bekleyen_istekler;
-            istekler := istekler or kat_cagri_istek or kabin_cagri_istek;
-
-            -- kata ulasildiginda istegi sil
-            if durum = KATTA_BEKLE and sonraki_durum = KAPI_KAPAT then
-                istekler(to_integer(mevcut_kat_s)) := '0';
-            end if;
-
-            bekleyen_istekler <= istekler;
-        end if;
-    end process;
-
-    istek_var <= '1' when bekleyen_istekler /= "0000" else '0';
 
     
-    -- fsm
-    process(durum, istek_var, bekleyen_istekler, mevcut_kat_s,
-            hedef_kat, kapi_kapali_sensor, sayac_bitti,
-            asiri_yuk, acil_durdur)
-    begin
-        sonraki_durum <= durum;
-        sonraki_hedef_kat <= hedef_kat;
-
-        motor_yukari <= '0';
-        motor_asagi  <= '0';
-        kapi_acik    <= '0';
-
-        sayac_yukle <= '0';
-        sayac_yukle_deger <= 0;
-
-        
-        -- acil durdur
-        if acil_durdur = '1' then
-            sonraki_durum <= ACIL_DURUM;
-        end if;
-
-        case durum is
-
-            when IDLE =>
-                if istek_var = '1' then
-                    -- en dü?ük kat iste?ini seç
-                    if bekleyen_istekler(0) = '1' then
-                        sonraki_hedef_kat <= "00";
-                    elsif bekleyen_istekler(1) = '1' then
-                        sonraki_hedef_kat <= "01";
-                    elsif bekleyen_istekler(2) = '1' then
-                        sonraki_hedef_kat <= "10";
-                    elsif bekleyen_istekler(3) = '1' then
-                        sonraki_hedef_kat <= "11";
-                    end if;
-                    sonraki_durum <= HAREKETE_HAZIRLIK;
+            for i in 0 to FLOORS-1 loop
+                if floor_call(i) = '1' or cabin_call(i) = '1' then -- kabin veya kat cagrisi var mi her bit kontrol edilir
+                    queue(q_tail) <= i; -- varsa kuyruga eklenir bu cagri
+                    q_tail <= q_tail + 1;
                 end if;
+            end loop;
 
-            when HAREKETE_HAZIRLIK =>
-                if mevcut_kat_s = hedef_kat then
-                    sonraki_durum <= KATTA_DUR;
+            case state is -- durum kontrolu
 
-                elsif kapi_kapali_sensor = '1' then
+                when IDLE =>
+                    motor_up <= '0';
+                    motor_down <= '0';
+                    door_open <= '0';
 
-                    sayac_yukle <= '1';
-                    sayac_yukle_deger <= CLOCK * KAT_GECIS;
+                    if q_head /= q_tail then -- Kuyrukta bekleyen bir istek var m? kontrolü (q_head, q_tail'e esit degilse istek vardir)
+                        target <= queue(q_head); -- kuyrugun basindaki istegi hedefe ata (cunku first come first served FCFS mantigi)
+                        q_head <= q_head + 1;
 
-                    if mevcut_kat_s < hedef_kat then
-                        sonraki_durum <= YUKARI_HAREKET;
-                    else
-                        sonraki_durum <= ASAGI_HAREKET;
-                    end if;
-
-                else
-                    sonraki_durum <= KAPI_KAPAT;
-                end if;
-
-            when YUKARI_HAREKET =>
-                motor_yukari <= '1';
-
-                if sayac_bitti = '1' then
-                    if (mevcut_kat_s + 1) = hedef_kat then
-                        sonraki_durum <= KATTA_DUR;
-                    else
-                        sayac_yukle <= '1';
-                        sayac_yukle_deger <= CLOCK * KAT_GECIS;
-                    end if;
-                end if;
-
-            when ASAGI_HAREKET =>
-                motor_asagi <= '1';
-
-                if sayac_bitti = '1' then
-                    if (mevcut_kat_s - 1) = hedef_kat then
-                        sonraki_durum <= KATTA_DUR;
-                    else
-                        sayac_yukle <= '1';
-                        sayac_yukle_deger <= CLOCK * KAT_GECIS;
-                    end if;
-                end if;
-
-            when KATTA_DUR =>
-                sonraki_durum <= KAPI_AC;
-
-            when KAPI_AC =>
-                kapi_acik <= '1';
-                sayac_yukle <= '1';
-                sayac_yukle_deger <= CLOCK * KAPI_AC_KAPA;
-
-                if sayac_bitti = '1' then
-                    sonraki_durum <= KATTA_BEKLE;
-                end if;
-
-            when KATTA_BEKLE =>
-                kapi_acik <= '1';
-                sayac_yukle <= '1';
-                sayac_yukle_deger <= CLOCK * KAPI_BEKLE;
-
-                if sayac_bitti = '1' then
-                    sonraki_durum <= KAPI_KAPAT;
-                end if;
-
-            when KAPI_KAPAT =>
-                if asiri_yuk = '1' then
-                    sonraki_durum <= KATTA_BEKLE;
-                else
-                    sayac_yukle <= '1';
-                    sayac_yukle_deger <= CLOCK * KAPI_AC_KAPA;
-
-                    if sayac_bitti = '1' and kapi_kapali_sensor = '1' then
-                        if istek_var = '1' then
-                            sonraki_durum <= HAREKETE_HAZIRLIK;
+                        if target > cfloor then -- hedef bulunan kattan yukardaysa yukari hareket
+                            state <= MOVE_UP;
+                            timer <= 0;
+                        elsif target < cfloor then -- hedef bulunan kattan asagidaysa asagi hareket
+                            state <= MOVE_DOWN;
+                            timer <= 0;
                         else
-                            sonraki_durum <= IDLE;
+                            state <= DOOR_OPENING;
+                            timer <= 0;
                         end if;
                     end if;
-                end if;
 
-            when ACIL_DURUM =>
-                motor_yukari <= '0';
-                motor_asagi <= '0';
-                kapi_acik <= '0';
-                sonraki_durum <= ACIL_DURUM;
+                when MOVE_UP =>
+                    motor_up <= '1';
+                    motor_down <= '0';
+                    door_open <= '0';
+                    timer <= timer + 1; -- katlar arasi gecis suresini say
 
-        end case;
+                    if timer = MOVE_TIME then -- MOVE_TIME kadar sure doldugunda kat gecilmis kabul edilir
+                        cfloor <= cfloor + 1; -- yukari kat gecisi
+                        timer <= 0;
+                        if cfloor + 1 = target then -- gelinen kat hedef kat mi kontrolu
+                            motor_up <= '0';
+                            state <= DOOR_OPENING;
+                        end if;
+                    end if;
 
+                when MOVE_DOWN =>
+                    motor_up <= '0';
+                    motor_down <= '1';
+                    door_open <= '0';
+                    timer <= timer + 1; -- katlar arasi gecis suresini say
+
+                    if timer = MOVE_TIME then -- MOVE_TIME kadar sure doldugunda kat gecilmis kabul edilir
+                        cfloor <= cfloor - 1; -- asagi kat gecisi
+                        timer <= 0;
+                        if cfloor - 1 = target then
+                            motor_down <= '0';
+                            state <= DOOR_OPENING;
+                        end if;
+                    end if;
+
+                when DOOR_OPENING =>
+                    motor_up <= '0';
+                    motor_down <= '0';
+                    timer <= timer + 1;
+
+                    if timer = DOOR_MOVE_TIME then -- Kapi mekanizmasinin açilmasi için gereken süre
+                        door_open <= '1';
+                        timer <= 0;
+                        state <= DOOR_OPENED;
+                    end if;
+
+                when DOOR_OPENED =>
+                    door_open <= '1';
+                    timer <= timer + 1;
+
+                    if timer = DOOR_OPEN_TIME then -- DOOR_OPEN_TIME süresince yolcularin binmesi/inmesi için bekle
+                        if overload = '0' then -- overload kontrolü
+                            timer <= 0;
+                            state <= DOOR_CLOSING;
+                        end if;
+                    end if;
+
+                when DOOR_CLOSING =>
+                    door_open <= '1';
+                    timer <= timer + 1;
+
+                    if timer = DOOR_MOVE_TIME then -- Kapi mekanizmasinin kapanmasi için gereken süre
+                        door_open <= '0';
+                        timer <= 0;
+                        state <= IDLE;
+                    end if;
+
+                when EMERGENCY_STOP =>
+                    motor_up <= '0';
+                    motor_down <= '0';
+                    door_open <= '1';
+
+                    if emergency = '0' then
+                        state <= IDLE;
+                    end if;
+
+            end case;
+        end if;
     end process;
 
-    mevcut_kat <= std_logic_vector(mevcut_kat_s);
-    kat_gostergesi <= bekleyen_istekler;
-
-end Behavioral;
+end architecture;
 

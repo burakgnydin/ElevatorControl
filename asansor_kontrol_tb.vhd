@@ -2,185 +2,82 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity asansor_kontrol_tb is
+entity tb_elevator is
 end entity;
 
-architecture tb of asansor_kontrol_tb is
+architecture sim of tb_elevator is
 
-    -- Sinyaller
-    signal clk_i             : std_logic := '0';
-    signal reset_i           : std_logic := '0';
-    signal kat_cagri_istek   : std_logic_vector(3 downto 0) := (others => '0');
-    signal kabin_cagri_istek : std_logic_vector(3 downto 0) := (others => '0');
-    signal acil_durdur       : std_logic := '0';
-    signal asiri_yuk         : std_logic := '0';
-    signal kapi_kapali_sensor: std_logic := '1'; 
+    constant FLOORS : integer := 4;
 
-    signal mevcut_kat        : std_logic_vector(1 downto 0);
-    signal motor_yukari      : std_logic;
-    signal motor_asagi       : std_logic;
-    signal kapi_acik         : std_logic;
-    signal kat_gostergesi    : std_logic_vector(3 downto 0);
+    signal clk        : std_logic := '0';
+    signal rst        : std_logic := '1';
+    signal floor_call : std_logic_vector(FLOORS-1 downto 0) := (others => '0');
+    signal cabin_call : std_logic_vector(FLOORS-1 downto 0) := (others => '0');
+    signal overload   : std_logic := '0';
+    signal emergency  : std_logic := '0';
 
-    -- clock periyodu
-    constant clk_period : time := 20 ns;
+    signal current_floor : integer range 0 to FLOORS-1;
+    signal motor_up      : std_logic;
+    signal motor_down    : std_logic;
+    signal door_open     : std_logic;
 
 begin
+    clk <= not clk after 10 ns; -- SAAT S?NYAL? ÜRET?M?: 10ns dü?ük, 10ns yüksek -> 20ns periyot (50 MHz)
 
-    DUT: entity work.asansor_kontrol
-        port map(
-            clk_i             => clk_i,
-            reset_i           => reset_i,
-            kat_cagri_istek   => kat_cagri_istek,
-            kabin_cagri_istek => kabin_cagri_istek,
-            acil_durdur       => acil_durdur,
-            asiri_yuk         => asiri_yuk,
-            kapi_kapali_sensor=> kapi_kapali_sensor,
-            mevcut_kat        => mevcut_kat,
-            motor_yukari      => motor_yukari,
-            motor_asagi       => motor_asagi,
-            kapi_acik         => kapi_acik,
-            kat_gostergesi    => kat_gostergesi
+    uut : entity work.elevator_fcfs -- UUT (Asansör Modülü) Ba?lant?s? (Port Map)
+        port map (
+            clk => clk,
+            rst => rst,
+            floor_call => floor_call,
+            cabin_call => cabin_call,
+            overload => overload,
+            emergency => emergency,
+            current_floor => current_floor,
+            motor_up => motor_up,
+            motor_down => motor_down,
+            door_open => door_open
         );
 
-    clk_process : process
+    stimulus : process
     begin
-        clk_i <= '0';
-        wait for clk_period / 2;
-        clk_i <= '1';
-        wait for clk_period / 2;
-    end process;
+        rst <= '1';
+        wait for 100 ns;
+        rst <= '0';
+        wait for 40 ns;
 
+        floor_call(3) <= '1';
+        wait for 40 ns;
+        floor_call(3) <= '0';
 
- 
-    stim_proc : process
-    begin
+        wait for 3000 ns; 
+
+        overload <= '1';
+        report "Asansor 3. kata vardi ve kapi acikken yuk bindi.";
+        
+        wait for 300 ns;
        
-        reset_i <= '1';
+        emergency <= '1';
+        wait for 400 ns;
+
+        emergency <= '0';
+        overload <= '0';
+        
+        wait for 40 ns;
+        floor_call(2) <= '1';
+        wait for 40 ns;
+        floor_call(2) <= '0';
         wait for 100 ns;
-        reset_i <= '0';
+        
+
+	wait for 40 ns;
+        floor_call(1) <= '1';
+        wait for 40 ns;
+        floor_call(1) <= '0';
         wait for 100 ns;
 
-    
-        kat_cagri_istek <= "0100";  
-        kapi_kapali_sensor <= '1';   
-        wait for 200 ns;
-        kat_cagri_istek <= "0000";
+        
 
-    
-        -- Asansorun kapiyi acma suresi
- 
-        wait for 5 ms;
-
-        kabin_cagri_istek <= "1000";
-        wait for 200 ns;
-        kabin_cagri_istek <= "0000";
-
-        -- kapi acik birakildi
-        kapi_kapali_sensor <= '0';
-        wait for 1 ms;
-        kapi_kapali_sensor <= '1';
-
-      
-        -- asiri yuk kontrolu
-        asiri_yuk <= '1';
-        wait for 500 ns;
-        asiri_yuk <= '0';
-
-
-        -- acil durum testi
-        wait for 3 ms;
-        acil_durdur <= '1';
-        wait for 1 ms;
-        acil_durdur <= '0';
-
-    
-        wait for 10 ms;
-        assert false report "TESTBENCH SONLANDI" severity failure;
-
+        wait;
     end process;
-
-end tb;
-library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
-
-entity asansor_kontrol_tb is
-end entity;
-
-architecture tb of asansor_kontrol_tb is
-    signal clk_i             : std_logic := '0';
-    signal reset_i           : std_logic := '0';
-    signal kat_cagri_istek   : std_logic_vector(3 downto 0) := (others => '0');
-    signal kabin_cagri_istek : std_logic_vector(3 downto 0) := (others => '0');
-    signal acil_durdur       : std_logic := '0';
-    signal asiri_yuk         : std_logic := '0';
-    signal kapi_kapali_sensor: std_logic := '1';
-    signal mevcut_kat        : std_logic_vector(1 downto 0);
-    signal motor_yukari      : std_logic;
-    signal motor_asagi       : std_logic;
-    signal kapi_acik         : std_logic;
-    signal kat_gostergesi    : std_logic_vector(3 downto 0);
-
-    constant clk_period : time := 20 ns;
-begin
-    DUT: entity work.asansor_kontrol
-        port map(
-            clk_i => clk_i,
-            reset_i => reset_i,
-            kat_cagri_istek => kat_cagri_istek,
-            kabin_cagri_istek => kabin_cagri_istek,
-            acil_durdur => acil_durdur,
-            asiri_yuk => asiri_yuk,
-            kapi_kapali_sensor => kapi_kapali_sensor,
-            mevcut_kat => mevcut_kat,
-            motor_yukari => motor_yukari,
-            motor_asagi => motor_asagi,
-            kapi_acik => kapi_acik,
-            kat_gostergesi => kat_gostergesi
-        );
-
-    -- Clock
-    clk_process : process
-    begin
-        clk_i <= '0'; wait for clk_period/2;
-        clk_i <= '1'; wait for clk_period/2;
-    end process;
-
-    stim_proc : process
-    begin
-        -- Reset
-        reset_i <= '1';
-        wait for 100 ns;
-        reset_i <= '0';
-        wait for 100 ns;
-
-        -- FCFS testi
-        kat_cagri_istek <= "0010";  -- 2. kata istek
-        wait for 50 ns;
-        kat_cagri_istek <= "1000";  -- 0. kata istek
-        wait for 50 ns;
-        kat_cagri_istek <= "0000";
-
-        wait for 5 ms;  -- asansörün hareket etmesini bekle
-
-        -- Kap? kapal? de?ilken motor çal??mamal?
-        kapi_kapali_sensor <= '0';
-        wait for 2 ms;
-        kapi_kapali_sensor <= '1';
-
-        -- A??r? yük testi
-        asiri_yuk <= '1';
-        wait for 1 ms;
-        asiri_yuk <= '0';
-
-        -- Acil durdurma testi
-        acil_durdur <= '1';
-        wait for 2 ms;
-        acil_durdur <= '0';
-
-        wait for 10 ms;
-        assert false report "TESTBENCH SONLANDI" severity failure;
-    end process;
-end tb;
+end architecture;
 
